@@ -585,13 +585,16 @@ var TV = (function () {
         done(SAMPLE.map(function (s) { return {id: s[0], title: s[1], icon: '', color: s[2]}; }));
         return;
       }
+      var built = (window.CONFIG && CONFIG.installedApps) || [];
       function list(res) {
-        var out = [];
+        // Newer firmware lists icons as TV paths the page can't open: webos/apps.py's copies win.
+        var out = [], packed = {};
+        for (var b = 0; b < built.length; b++) packed[built[b].id] = built[b].icon;
         var points = res && res.launchPoints ? res.launchPoints : [];
         for (var i = 0; i < points.length; i++) {
           var p = points[i];
           if (!p.id || p.id === self || HIDDEN.test(p.id)) continue;
-          out.push({id: p.id, title: p.title || p.id, icon: p.largeIcon || p.icon || '', color: p.bgColor || p.iconColor || ''});
+          out.push({id: p.id, title: p.title || p.id, icon: packed[p.id] || p.largeIcon || p.icon || '', color: p.bgColor || p.iconColor || ''});
         }
         return out;
       }
@@ -602,7 +605,6 @@ var TV = (function () {
         // only counts from the next load on, and a "no" isn't asked again).
         // webOS 3 has neither getAppLoadStatus nor a remote control API that takes file:// pages ("invalid origin"):
         // there the list comes from the computer (webos/apps.py), built into the LG package.
-        var built = (window.CONFIG && CONFIG.installedApps) || [];
         if (built.length) {
           done(built.filter(function (a) { return a.id !== self && !HIDDEN.test(a.id); }));
           return;
