@@ -527,11 +527,11 @@
       var p = list[c], card = el('div', 'card', holder);
       var img = el('div', 'img', card);
       // Posters only (TMDB's w185, light on memory); the focused title's photo is the showcase above the row.
-      // No service badge: where it streams is said once, under the stage.
       var poster = el('div', 'layer', img);
       poster.style.backgroundImage = 'url("' + (p.poster ? Data.image(p.poster, 'w185') : Data.image(p.backdrop, 'w300')) + '")';
       if (!p.poster) el('div', 'pname', img, p.title);
       el('div', 'layer back', img);
+      if (p.app && Data.appFor(p.app)) serviceBadge(p, img);
       if (p.kind === 'tv' && TAB_KIND[st.tab] === 'mine') episodeBadge(p, img);
       hover(card, Z.CARDS, c);
       holdable(card);
